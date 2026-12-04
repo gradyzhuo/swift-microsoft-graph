@@ -85,6 +85,29 @@ components:
           items:
             $ref: "#/components/schemas/microsoft.graph.recipient"
           description: The email addresses to use when replying.
+        internetMessageHeaders:
+          type: array
+          items:
+            $ref: "#/components/schemas/microsoft.graph.internetMessageHeader"
+          description: >
+            A collection of message headers defined by RFC5322. The set includes
+            message headers indicating the network path taken by a message from the
+            sender to the recipient. It can also contain custom message headers that
+            hold app data for the message. When sending, only custom headers whose
+            name starts with "X-" can be set.
+
+    microsoft.graph.internetMessageHeader:
+      title: internetMessageHeader
+      type: object
+      properties:
+        name:
+          type: string
+          description: Represents the key in a key-value pair.
+          nullable: true
+        value:
+          type: string
+          description: The value in a key-value pair.
+          nullable: true
 
     microsoft.graph.itemBody:
       title: itemBody
