@@ -1,0 +1,42 @@
+# Builds the package and runs its tests on Linux for every supported Swift version.
+# The tests are offline: nothing here talks to Microsoft Graph or needs a secret.
+
+name: Swift-build-testing
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+
+# Least privilege for every job: read the repository, nothing else. The repository default is
+# already read-only; stating it here keeps the workflow safe if that default ever changes.
+# Third-party actions are pinned to full commit SHAs (version in the trailing comment) so an
+# upstream tag or branch that moves cannot run new code.
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Swift ${{ matrix.swift }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # Pinned: ubuntu-latest moved to 26.04 on 2026-10-26, and swift.org builds the 6.0–6.3
+        # toolchains for 24.04 only (they need libxml2.so.2, which 26.04 no longer ships).
+        os: [ubuntu-24.04]
+        # From the package's swift-tools-version (6.0) to the latest release.
+        swift: ["6.0", "6.1", "6.2", "6.3", "6.4"]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: SwiftyLab/setup-swift@9014d4136569075c696d4151c7810ecde8712907 # v1.14.1
+        with:
+          swift-version: ${{ matrix.swift }}
+
+      - name: Build
+        run: swift build --build-tests
+      # stdbuf -oL: the test runner's stdout is a pipe here and gets block-buffered, so a hung
+      # step is killed with every line still in the buffer. Line buffering keeps the output as
+      # far as the hang.
+      - name: Swift Testing
+        run: stdbuf -oL swift test -v --skip-build --disable-xctest --enable-swift-testing
