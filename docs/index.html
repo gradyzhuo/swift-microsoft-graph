@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>swift-microsoft-graph — Swift client for the Microsoft Graph API</title>
+  <meta name="description" content="A Swift client for the Microsoft Graph API: send mail, list directory users and sign users in from Server-Side Swift, with Swift 6 concurrency.">
+  <meta property="og:title" content="swift-microsoft-graph">
+  <meta property="og:description" content="A Swift client for the Microsoft Graph API — mail, users and OAuth sign-in for Server-Side Swift.">
+  <meta property="og:image" content="https://gradyzhuo.github.io/swift-microsoft-graph/assets/swift-microsoft-graph-social-preview.png">
+  <meta property="og:image:alt" content="swift-microsoft-graph — Microsoft Graph for Swift">
+  <meta property="og:url" content="https://gradyzhuo.github.io/swift-microsoft-graph/">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="assets/swift-microsoft-graph-logo.svg">
+  <link rel="icon" type="image/png" sizes="512x512" href="assets/swift-microsoft-graph-logo-512.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="topbar" aria-label="Site">
+  <div class="container topbar-inner">
+    <a class="topbar-brand" href="#top"><img src="assets/swift-microsoft-graph-logo.svg" alt=""><span>swift-microsoft-graph</span></a>
+    <div class="lang-switch" role="group" aria-label="Language · 語言">
+      <button type="button" data-lang-switch="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang-switch="zh" aria-pressed="false">中文</button>
+    </div>
+  </div>
+</nav>
+
+<nav class="toc" aria-label="On this page · 本頁目錄">
+  <p class="toc-title"><span lang="en">On this page</span><span lang="zh-Hant">本頁目錄</span></p>
+  <ol>
+    <li><a href="#install"><span lang="en">Install</span><span lang="zh-Hant">安裝</span></a></li>
+    <li><a href="#why"><span lang="en">Why swift-microsoft-graph</span><span lang="zh-Hant">為什麼選擇</span></a></li>
+    <li><a href="#quick-start"><span lang="en">Quick Start</span><span lang="zh-Hant">快速上手</span></a></li>
+    <li><a href="#sign-in"><span lang="en">User sign-in</span><span lang="zh-Hant">使用者登入</span></a></li>
+    <li><a href="#modules"><span lang="en">Modules</span><span lang="zh-Hant">模組介紹</span></a></li>
+    <li><a href="#permissions"><span lang="en">Permissions</span><span lang="zh-Hant">所需權限</span></a></li>
+  </ol>
+</nav>
+
+<header class="hero" id="top">
+  <div class="container">
+    <img class="hero-icon" src="assets/swift-microsoft-graph-logo.svg" alt="swift-microsoft-graph logo">
+    <h1>swift-microsoft-graph</h1>
+    <p class="tagline" lang="en">A Swift client for the Microsoft Graph API</p>
+    <p class="tagline" lang="zh-Hant">Microsoft Graph API 的 Swift 客戶端</p>
+    <p class="subtagline" lang="en">Send mail, read your directory and sign users in — from Server-Side Swift</p>
+    <p class="subtagline" lang="zh-Hant">在伺服器端 Swift 寄信、讀取目錄使用者、讓使用者登入</p>
+
+    <div class="badges">
+      <img src="https://img.shields.io/badge/Swift-6.0%2B-F05138.svg" alt="Swift 6.0+">
+      <img src="https://img.shields.io/badge/platforms-macOS%2014%2B%20%7C%20Linux-lightgrey.svg" alt="Platforms: macOS 14+ | Linux">
+      <a href="https://github.com/gradyzhuo/swift-microsoft-graph/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
+      <a href="https://github.com/gradyzhuo/swift-microsoft-graph/actions/workflows/swift-build-testing.yml"><img src="https://github.com/gradyzhuo/swift-microsoft-graph/actions/workflows/swift-build-testing.yml/badge.svg" alt="Build status"></a>
+    </div>
+
+    <div class="cta">
+      <a class="btn primary" href="#quick-start"><span lang="en">Get Started</span><span lang="zh-Hant">開始使用</span></a>
+      <a class="btn" href="https://github.com/gradyzhuo/swift-microsoft-graph#readme" target="_blank" rel="noopener">README</a>
+      <a class="btn" href="https://github.com/gradyzhuo/swift-microsoft-graph" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</header>
+
+<section id="install" class="container">
+  <h2><span lang="en">Install</span><span lang="zh-Hant">安裝</span></h2>
+  <p lang="en">Add the package and the <code>MicrosoftGraph</code> product to your <code>Package.swift</code>:</p>
+  <p lang="zh-Hant">在 <code>Package.swift</code> 加入這個 package 和 <code>MicrosoftGraph</code> product：</p>
+  <pre><code class="lang-swift">dependencies: [
+    .package(url: "https://github.com/gradyzhuo/swift-microsoft-graph.git", from: "0.5.0")
+],
+targets: [
+    .target(
+        name: "YourTarget",
+        dependencies: [
+            .product(name: "MicrosoftGraph", package: "swift-microsoft-graph")
+        ]
+    )
+]</code></pre>
+  <p lang="en">Requires Swift 6.0 or later, on macOS 14+ or Linux.</p>
+  <p lang="zh-Hant">需要 Swift 6.0 以上，支援 macOS 14+ 與 Linux。</p>
+  <p class="note" lang="en">⚠️ <strong>Early development.</strong> The package covers a focused slice of Microsoft Graph and its API may still change between minor versions.</p>
+  <p class="note" lang="zh-Hant">⚠️ <strong>仍在早期開發階段。</strong>目前只涵蓋 Microsoft Graph 的一小部分，minor 版本之間 API 仍可能變動。</p>
+</section>
+
+<section id="why" class="container">
+  <h2><span lang="en">Why swift-microsoft-graph</span><span lang="zh-Hant">為什麼選擇 swift-microsoft-graph</span></h2>
+  <div class="features">
+    <div class="feature">
+      <h3><span lang="en">Generated from the official spec</span><span lang="zh-Hant">由官方規格產生</span></h3>
+      <p lang="en">Each module carries the slice of Microsoft's Graph OpenAPI spec it needs, and <code>swift-openapi-generator</code> turns it into typed requests and responses.</p>
+      <p lang="zh-Hant">每個模組只帶它需要的那一段 Microsoft Graph 官方 OpenAPI 規格，由 <code>swift-openapi-generator</code> 產生型別化的請求與回應。</p>
+    </div>
+    <div class="feature">
+      <h3><span lang="en">Swift 6 concurrency</span><span lang="zh-Hant">Swift 6 並行</span></h3>
+      <p lang="en"><code>async/await</code> throughout; every public type is <code>Sendable</code>, and the token cache is an <code>actor</code>.</p>
+      <p lang="zh-Hant">全面 <code>async/await</code>；公開型別都是 <code>Sendable</code>，token 快取是一個 <code>actor</code>。</p>
+    </div>
+    <div class="feature">
+      <h3><span lang="en">Tokens handled for you</span><span lang="zh-Hant">Token 自動處理</span></h3>
+      <p lang="en">App-only tokens come from the client credentials flow, are cached, and are renewed 60 seconds before they expire. Every module built from one <code>GraphClient</code> shares the cache.</p>
+      <p lang="zh-Hant">應用程式 token 透過 client credentials 流程取得並快取，到期前 60 秒自動換新。同一個 <code>GraphClient</code> 建出來的模組共用這份快取。</p>
+    </div>
+    <div class="feature">
+      <h3><span lang="en">Pagination built in</span><span lang="zh-Hant">內建分頁</span></h3>
+      <p lang="en"><code>allUsers()</code> follows <code>@odata.nextLink</code> until the last page and returns the whole directory as one array.</p>
+      <p lang="zh-Hant"><code>allUsers()</code> 會一路跟著 <code>@odata.nextLink</code> 讀到最後一頁，整個目錄一次以陣列回傳。</p>
+    </div>
+    <div class="feature">
+      <h3><span lang="en">v1.0 or beta, checked by the compiler</span><span lang="zh-Hant">v1.0 或 beta，由編譯器把關</span></h3>
+      <p lang="en"><code>users(version: .v1)</code> returns <code>[User]</code>, <code>users(version: .beta)</code> returns <code>[User.Beta]</code> with its 90+ extra fields. The version picks the type.</p>
+      <p lang="zh-Hant"><code>users(version: .v1)</code> 回傳 <code>[User]</code>，<code>users(version: .beta)</code> 回傳多了 90 多個欄位的 <code>[User.Beta]</code>。選哪個版本，就決定拿到哪個型別。</p>
+    </div>
+    <div class="feature">
+      <h3><span lang="en">One import</span><span lang="zh-Hant">一行 import</span></h3>
+      <p lang="en"><code>import MicrosoftGraph</code> re-exports auth, client, mail, users and OAuth, so one line brings in everything.</p>
+      <p lang="zh-Hant"><code>import MicrosoftGraph</code> 會一併匯出認證、client、寄信、使用者與 OAuth，一行就全部帶進來。</p>
+    </div>
+  </div>
+</section>
+
+<section id="quick-start" class="container">
+  <h2><span lang="en">Quick Start</span><span lang="zh-Hant">快速上手</span></h2>
+  <p lang="en">Register an app in Microsoft Entra ID, create a client secret, and grant it the application permissions you need (see <a href="#permissions">Permissions</a>).</p>
+  <p lang="zh-Hant">先在 Microsoft Entra ID 註冊應用程式、建立 client secret，並授予需要的應用程式權限（見<a href="#permissions">所需權限</a>）。</p>
+
+  <h3><span lang="en">Connect</span><span lang="zh-Hant">建立連線</span></h3>
+  <pre><code class="lang-swift">import MicrosoftGraph
+
+let credential = GraphCredential(
+    tenantId: "your-tenant-id",
+    clientId: "your-client-id",
+    clientSecret: "your-client-secret"
+)
+
+// One client for the whole app: every module built from it shares the token cache.
+let client = GraphClient(credential: credential)</code></pre>
+
+  <h3><span lang="en">Send mail</span><span lang="zh-Hant">寄信</span></h3>
+  <p lang="en"><code>GraphMailSender</code> sends HTML mail from a mailbox in your tenant, with optional Cc recipients and custom Internet message headers.</p>
+  <p lang="zh-Hant"><code>GraphMailSender</code> 以租戶內的信箱寄出 HTML 信件，可加副本收件人與自訂信件標頭。</p>
+  <pre><code class="lang-swift">let sender = GraphMailSender(client: client, senderEmail: "notifications@contoso.com")
+
+let message = GraphMailMessage(
+    subject: "Your report is ready",
+    htmlBody: "&lt;p&gt;The monthly report is ready in the portal.&lt;/p&gt;",
+    to: [.init(name: "Jane Doe", address: "jane@contoso.com")],
+    cc: [.init(address: "finance@contoso.com")],
+    headers: [.init(name: "X-Notification-Id", value: "7f3c9a2e")]
+)
+
+// Keeps a copy in the sender's Sent Items (the default) …
+try await sender.send(message)
+
+// … or skip the copy for automated mail.
+try await sender.send(message, saveToSentItems: false)</code></pre>
+  <ul>
+    <li lang="en"><code>cc</code> and <code>headers</code> are optional and default to empty; empty values are left out of the request.</li>
+    <li lang="zh-Hant"><code>cc</code> 和 <code>headers</code> 都可省略，預設是空的；空的時候不會出現在請求裡。</li>
+    <li lang="en">Microsoft Graph only accepts custom headers whose name starts with <code>X-</code>. The library passes names through as given.</li>
+    <li lang="zh-Hant">Microsoft Graph 只接受名稱以 <code>X-</code> 開頭的自訂標頭；函式庫不另外檢查，名稱原樣送出。</li>
+    <li lang="en">Graph answers <code>202 Accepted</code>: the message is queued for delivery, and <code>send</code> returns.</li>
+    <li lang="zh-Hant">Graph 回 <code>202 Accepted</code> 代表信件已排入寄送佇列，<code>send</code> 隨即返回。</li>
+  </ul>
+
+  <h3><span lang="en">List users</span><span lang="zh-Hant">列出使用者</span></h3>
+  <pre><code class="lang-swift">// v1.0: the common profile fields
+let users: [User] = try await client.users(version: .v1).allUsers()
+
+for user in users {
+    print(user.displayName ?? user.userPrincipalName, user.mail ?? "-")
+}
+
+// beta: on-premises sync data, licenses, plans, identities and more
+let betaUsers: [User.Beta] = try await client.users(version: .beta).allUsers()</code></pre>
+
+  <h3><span lang="en">Handle errors</span><span lang="zh-Hant">錯誤處理</span></h3>
+  <pre><code class="lang-swift">do {
+    try await sender.send(message)
+} catch GraphError.authenticationFailed(let statusCode, let reason) {
+    // The token request was rejected: wrong secret, missing admin consent, …
+} catch GraphError.requestFailed(let statusCode, _) {
+    // Graph answered with a status outside 2xx.
+}</code></pre>
+</section>
+
+<section id="sign-in" class="container">
+  <h2><span lang="en">User sign-in</span><span lang="zh-Hant">使用者登入</span></h2>
+  <p lang="en"><code>GraphOAuth</code> handles the delegated side: the OAuth 2.0 authorization code flow with PKCE, for apps that sign users in with their Microsoft work or school account.</p>
+  <p lang="zh-Hant"><code>GraphOAuth</code> 處理委派權限的部分：OAuth 2.0 authorization code + PKCE 流程，讓使用者用 Microsoft 工作或學校帳號登入你的 app。</p>
+  <pre><code class="lang-swift">let config = GraphOAuthConfig(
+    tenantId: "your-tenant-id",
+    clientId: "your-client-id",
+    clientSecret: "your-client-secret",
+    redirectURI: "https://app.example.com/auth/callback"
+)
+let scopes = ["openid", "profile", "offline_access", "User.Read"]
+
+// 1. Send the user to the Microsoft sign-in page.
+//    codeVerifier / codeChallenge are the PKCE pair your app generates.
+let authorizeURL = GraphAuthorizationURL.build(
+    config: config,
+    scopes: scopes,
+    codeChallenge: codeChallenge,
+    state: state
+)
+
+// 2. On the redirect, exchange the code for tokens.
+let oauth = GraphOAuthClient(config: config)
+let token = try await oauth.exchangeCodeForToken(
+    code: code,
+    codeVerifier: codeVerifier,
+    scopes: scopes
+)
+
+// 3. Read the signed-in user's profile.
+let profile = try await oauth.me(accessToken: token.accessToken)
+print(profile.displayName ?? "", profile.email)</code></pre>
+  <p lang="en"><code>codeChallengeMethod</code> defaults to <code>S256</code>. Pass <code>redirectURI:</code> to <code>exchangeCodeForToken</code> when the redirect differs from the one in the config. <code>profile.email</code> prefers <code>mail</code> and falls back to <code>userPrincipalName</code>.</p>
+  <p lang="zh-Hant"><code>codeChallengeMethod</code> 預設是 <code>S256</code>。重新導向網址和 config 裡的不同時，可以在 <code>exchangeCodeForToken</code> 傳 <code>redirectURI:</code> 覆寫。<code>profile.email</code> 優先用 <code>mail</code>，沒有時改用 <code>userPrincipalName</code>。</p>
+</section>
+
+<section id="modules" class="container">
+  <h2><span lang="en">Modules</span><span lang="zh-Hant">模組介紹</span></h2>
+  <p lang="en">The package ships one library, <code>MicrosoftGraph</code>, built from these modules:</p>
+  <p lang="zh-Hant">這個 package 只有一個 library：<code>MicrosoftGraph</code>，由以下模組組成：</p>
+
+  <ol class="layers" aria-label="Module layers">
+    <li><strong>GraphAuth</strong><span lang="en">credentials, app-only tokens, errors</span><span lang="zh-Hant">憑證、應用程式 token、錯誤</span></li>
+    <li><strong>GraphClient</strong><span lang="en">shared client and bearer middleware</span><span lang="zh-Hant">共用 client 與 bearer middleware</span></li>
+    <li><strong>GraphMail · GraphUsers · GraphOAuth</strong><span lang="en">one module per Graph area</span><span lang="zh-Hant">每個 Graph 功能一個模組</span></li>
+    <li><strong>MicrosoftGraph</strong><span lang="en">re-exports all of them</span><span lang="zh-Hant">全部一併匯出</span></li>
+  </ol>
+
+  <div class="api-grid">
+    <div class="api-card">
+      <h3>GraphAuth</h3>
+      <p class="api-role" lang="en">Client credentials token, cached by an actor.</p>
+      <p class="api-role" lang="zh-Hant">以 client credentials 取得 token，由 actor 快取。</p>
+      <pre><code class="lang-swift">GraphCredential(tenantId:clientId:
+                clientSecret:)
+
+let provider = GraphTokenProvider(
+    credential: credential)
+let token = try await provider.accessToken()
+// cached, renewed 60 s before expiry
+
+GraphError
+  .authenticationFailed(statusCode:body:)
+  .requestFailed(statusCode:body:)</code></pre>
+    </div>
+
+    <div class="api-card">
+      <h3>GraphClient</h3>
+      <p class="api-role" lang="en">The shared entry point the other modules build on.</p>
+      <p class="api-role" lang="zh-Hant">其他模組共用的入口。</p>
+      <pre><code class="lang-swift">let client = GraphClient(credential: credential)
+
+// Authorization: Bearer … for your own
+// swift-openapi-generator clients
+let middleware = client.makeBearerMiddleware()
+
+GraphAPIVersion.v1_0   // "v1.0"
+GraphAPIVersion.beta   // "beta"</code></pre>
+    </div>
+
+    <div class="api-card">
+      <h3>GraphMail</h3>
+      <p class="api-role" lang="en">sendMail with To, Cc, custom headers and Sent Items control.</p>
+      <p class="api-role" lang="zh-Hant">sendMail：收件人、副本、自訂標頭、寄件備份開關。</p>
+      <pre><code class="lang-swift">GraphMailSender(client:senderEmail:)
+  .send(_:saveToSentItems: = true)
+
+GraphMailMessage(
+    subject:htmlBody:to:
+    cc: = [], headers: = []
+)
+GraphMailMessage.Recipient(name:address:)
+GraphMailMessage.Header(name:value:)</code></pre>
+    </div>
+
+    <div class="api-card">
+      <h3>GraphUsers</h3>
+      <p class="api-role" lang="en">List directory users, v1.0 or beta, all pages.</p>
+      <p class="api-role" lang="zh-Hant">列出目錄使用者，v1.0 或 beta，自動讀完所有分頁。</p>
+      <pre><code class="lang-swift">client.users(version: .v1)
+  .allUsers()     // [User]
+
+client.users(version: .beta)
+  .allUsers()     // [User.Beta]</code></pre>
+    </div>
+
+    <div class="api-card">
+      <h3>GraphOAuth</h3>
+      <p class="api-role" lang="en">Delegated sign-in: authorization code + PKCE, then <code>/me</code>.</p>
+      <p class="api-role" lang="zh-Hant">委派登入：authorization code + PKCE，再讀 <code>/me</code>。</p>
+      <pre><code class="lang-swift">GraphOAuthConfig(tenantId:clientId:
+                 clientSecret:redirectURI:)
+GraphAuthorizationURL
+  .build(config:scopes:codeChallenge:state:)
+
+let oauth = GraphOAuthClient(config: config)
+oauth.exchangeCodeForToken(
+    code:codeVerifier:scopes:)
+oauth.me(accessToken:)  // GraphUserProfile</code></pre>
+    </div>
+
+    <div class="api-card is-umbrella">
+      <h3>MicrosoftGraph</h3>
+      <p class="api-role" lang="en">The library product: one import for everything above.</p>
+      <p class="api-role" lang="zh-Hant">對外的 library：一行 import 帶進上面全部。</p>
+      <pre><code class="lang-swift">import MicrosoftGraph
+
+// @_exported: GraphAuth, GraphClient,
+// GraphMail, GraphUsers, GraphOAuth</code></pre>
+    </div>
+  </div>
+</section>
+
+<section id="permissions" class="container">
+  <h2><span lang="en">Permissions</span><span lang="zh-Hant">所需權限</span></h2>
+  <p lang="en">Grant these Microsoft Graph permissions to your app registration. Application permissions need admin consent.</p>
+  <p lang="zh-Hant">在應用程式註冊上授予以下 Microsoft Graph 權限。應用程式權限需要管理員同意。</p>
+  <div class="table-scroll">
+    <table class="compat">
+      <thead>
+        <tr>
+          <th><span lang="en">Feature</span><span lang="zh-Hant">功能</span></th>
+          <th><span lang="en">Graph endpoint</span><span lang="zh-Hant">Graph 端點</span></th>
+          <th><span lang="en">Permission</span><span lang="zh-Hant">權限</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>GraphMailSender.send</code></td><td><code>POST /v1.0/users/{id}/sendMail</code></td><td><strong>Mail.Send</strong> <span class="dim"><span lang="en">(Application)</span><span lang="zh-Hant">（應用程式）</span></span></td></tr>
+        <tr><td><code>users(version: .v1).allUsers()</code></td><td><code>GET /v1.0/users</code></td><td><strong>User.Read.All</strong> <span class="dim"><span lang="en">(Application)</span><span lang="zh-Hant">（應用程式）</span></span></td></tr>
+        <tr><td><code>users(version: .beta).allUsers()</code></td><td><code>GET /beta/users</code></td><td><strong>User.Read.All</strong> <span class="dim"><span lang="en">(Application)</span><span lang="zh-Hant">（應用程式）</span></span></td></tr>
+        <tr><td><code>GraphOAuthClient.me</code></td><td><code>GET /v1.0/me</code></td><td><strong>User.Read</strong> <span class="dim"><span lang="en">(Delegated)</span><span lang="zh-Hant">（委派）</span></span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p lang="en">The application <code>Mail.Send</code> permission lets the app send as any mailbox in the tenant. Consider limiting it to the mailboxes you send from in Exchange Online.</p>
+  <p lang="zh-Hant">應用程式層級的 <code>Mail.Send</code> 可以用租戶內任何信箱寄信；建議在 Exchange Online 把範圍限制在實際寄件的信箱。</p>
+</section>
+
+<footer class="container">
+  <div class="footer-links">
+    <a href="https://github.com/gradyzhuo/swift-microsoft-graph#readme" target="_blank" rel="noopener">README</a>
+    <a href="https://github.com/gradyzhuo/swift-microsoft-graph/releases" target="_blank" rel="noopener"><span lang="en">Releases</span><span lang="zh-Hant">版本</span></a>
+    <a href="https://github.com/gradyzhuo/swift-microsoft-graph/issues" target="_blank" rel="noopener">Issues</a>
+    <a href="https://github.com/gradyzhuo/swift-microsoft-graph" target="_blank" rel="noopener">GitHub</a>
+  </div>
+  <p class="footer-meta"><span lang="en">MIT License · Made by</span><span lang="zh-Hant">MIT 授權 · 作者</span> <a href="https://github.com/gradyzhuo" target="_blank" rel="noopener">Grady Zhuo</a></p>
+  <p class="footer-disclaimer" lang="en">An independent open-source project, not affiliated with or endorsed by Microsoft. Microsoft Graph and Microsoft Entra are trademarks of the Microsoft group of companies.</p>
+  <p class="footer-disclaimer" lang="zh-Hant">本專案為獨立的開源專案，與 Microsoft 無關，也未獲其背書。Microsoft Graph 與 Microsoft Entra 為 Microsoft 集團的商標。</p>
+</footer>
+
+<script src="site.js"></script>
+</body>
+</html>
